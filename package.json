@@ -1,0 +1,11 @@
+{
+  "name": "fasheng-echo-lab",
+  "private": true,
+  "type": "module",
+  "engines": {"node": ">=24"},
+  "scripts": {
+    "build": "node build.mjs",
+    "test": "node build.mjs && node checklab.mjs && node qa.mjs && node qa2.mjs && node qa3.mjs",
+    "start": "node build.mjs && node preview.mjs"
+  }
+}

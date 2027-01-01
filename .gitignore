@@ -1,0 +1,13 @@
+dist/
+third.html
+qa3.mjs
+.openai/
+.wrangler/
+node_modules/
+.env*
+.dev.vars*
+*.db*
+*.sqlite*
+*.csv
+*.log
+.DS_Store

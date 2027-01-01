@@ -1,0 +1,39 @@
+<!doctype html><html lang="zh"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>发生 · 回声实验室 | Fasheng Echo Lab</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;max-width:1060px;padding:0 5%;color:#edf7f6;background:#08171e;font:16px/1.65 system-ui,sans-serif}nav,footer,.row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}nav,footer{padding:21px 0;border-bottom:1px solid #29404a}a,button{font:inherit;color:#8be6d3;background:none;border:0;cursor:pointer;text-decoration:none}a:hover,button:hover{text-decoration:underline}b,small{color:#85e0cd;letter-spacing:.06em}header{display:grid;grid-template-columns:55% 45%;align-items:center;padding:50px 0 38px}h1{font-size:clamp(32px,5vw,54px);line-height:1.19;margin:14px 0;letter-spacing:-.03em}h2{font-size:22px}p,summary,footer,.row span{color:#b7cbd2}p{margin:10px 0 18px}.go{display:inline-block;background:#89e6ce;color:#08242a;font-weight:650;border-radius:30px;padding:12px 24px;margin-top:8px}svg{width:100%}article{border-top:1px solid #29404a;display:grid;align-items:center;grid-template-columns:55px 1fr auto;gap:16px;padding:23px 0}article p{margin:5px 0 0;font-size:15px}article strong{font-size:20px}article b{font:19px monospace}article a{padding:10px 15px;border:1px solid #3b6567;border-radius:23px}article small{display:block;margin-top:5px}aside{padding:18px 22px;background:#102932;border-radius:17px;margin:18px 0}summary{cursor:pointer;padding:7px 0}footer{font-size:14px}#status{color:#89e6ce}#copyurl{max-width:100%;color:white;background:#12313c;border:none;padding:10px;width:100%}
+@media(max-width:680px){header{display:flex;flex-direction:column-reverse;align-items:start;padding:15px 0 24px}svg{height:125px}article{grid-template-columns:30px 1fr;gap:10px}article a{grid-column:2;justify-self:start;padding:6px 15px}nav{font-size:14px}.row{gap:0}h2{margin-bottom:6px}.row span{margin-bottom:12px}}
+</style>
+<nav><b>发生　/　FASHENG</b><a id="language"></a></nav>
+<header><div><small id="tag"></small><h1 id="titleText"></h1><p id="intro"></p><a class="go" id="start"></a></div>
+<svg viewBox="0 0 400 290" id="rings" aria-hidden="true"><defs><radialGradient id="a"><stop stop-color="#91ffdd" stop-opacity=".25"/><stop offset="1" stop-color="#091920" stop-opacity="0"/></radialGradient></defs><circle cx="200" cy="145" r="145" fill="url(#a)"/></svg></header>
+<main><div class="row"><h2 id="heading"></h2><span id="progressText"></span></div><div id="cards"></div></main>
+<aside><details open><summary id="before"></summary><p id="guide"></p></details><details><summary id="data"></summary><p id="privacy"></p></details><details><summary id="about"></summary><p id="goal"></p></details></aside>
+<footer><span id="update"></span><button id="share"></button><span id="status" role="status"></span><input id="copyurl" hidden readonly aria-label="URL"></footer>
+<script>
+const catalog=CATALOG, en=document.documentElement.lang==='en',tr=(a,b)=>en?b:a, el=id=>document.getElementById(id),set=(id,a,b)=>el(id).textContent=tr(a,b)
+for(let i=0;i<22;i++)for(let sign of [-1,1])el('rings').innerHTML+='<ellipse cx="'+(200+sign*(16+i*4.5))+'" cy="145" rx="'+(8+i*3.6)+'" ry="'+(24+i*5.4)+'" fill="none" stroke="'+(sign<0?'#81ebcf':'#7bb7ef')+'" opacity="'+(.85-i*.029)+'"/>'
+el('rings').innerHTML+='<circle cx="200" cy="145" r="5" fill="#e0fff9"/>'
+set('language','English ↗','简体中文 ↗');el('language').href=en?'/lab':'/lab/en'
+set('tag','回声实验室　 /　 志愿者招募中','ECHO LAB　 /　 OPEN TO VOLUNTEERS')
+set('titleText','闭上眼，能听出墙有多近吗？','Can you hear how close a wall is?')
+set('intro','戴上耳机，比较两组模拟回声。你可以只做一轮，也可以分几天回来，试试不同的听法。','Put on headphones and compare pairs of simulated echoes. Try one study or come back another day for the others.')
+set('heading','开放实验','Open studies')
+function render(){
+ let ready=true,done=catalog.map(x=>{try{return localStorage.getItem(x.key)==='1'}catch{ready=false;return false}}),n=done.filter(Boolean).length,next=done.indexOf(false)
+ set('progressText',ready?'本浏览器已提交 '+n+' / '+catalog.length+' 轮':'浏览器无法读取进度',ready?n+' / '+catalog.length+' submitted here':'Local progress unavailable')
+ el('start').hidden=next<0;el('start').style.display=next<0?'none':'inline-block'
+ el('start').href=next<0?'#cards':catalog[next].url+(en?'?lang=en':'')
+ set('start','开始第 '+(next+1)+' 轮　→','Start study '+(next+1)+'　→')
+ el('cards').innerHTML=catalog.map((x,i)=>'<article><b>'+x.key.slice(-2)+'</b><div><strong>'+tr(...x.title)+'</strong><p>'+tr(...x.desc)+'</p><small>'+x.count+tr(' 题',' trials')+'　·　'+x.time+tr(' 分钟',' min')+(done[i]?tr('　✓ 已提交','　✓ Submitted'):'')+'</small></div><a href="'+x.url+(en?'?lang=en':'')+'" aria-label="'+tr(...x.title)+'">'+(done[i]?tr('查看说明','View info'):tr('进入实验','Open study'))+' ↗</a></article>').join('')
+}
+render();addEventListener('pageshow',render);addEventListener('storage',render)
+set('before','参加前请读','Before you start')
+set('guide','限年满 18 岁者自愿参与。请在安静处戴好立体声耳机，从低音量开始。每轮有左右耳校准和练习。不适请停止。可随时退出，刷新或离开会丢失本轮未提交的答案。每轮请仅提交一次。','For volunteers aged 18 or older. Use stereo headphones in a quiet place and start at low volume. Each study includes a channel check and practice. Stop if uncomfortable. You can leave at any time. Leaving or refreshing clears unsaved answers. Submit each study only once.')
+set('data','答卷和进度如何保存？','What happens to my answers?')
+set('privacy','答完可直接看答案。仅在确认提交后，项目组才会收到随机答卷编号、耳机类型、校准错误数、题目、选择、播放次数、用时、提交时间和本浏览器是否提交过该轮。第三轮还记录左右探测次数。数据存储在 Cloudflare D1，用于比较听法。不录音，不要求姓名。进度保存在当前浏览器，换设备或清除缓存可能无法显示。','Review answers before deciding whether to submit. On submission we store a random response ID, headphone type, calibration errors, trials, choices, plays, timing, submission date and a repeat flag in Cloudflare D1 to compare listening methods. Study 3 also records probe counts by side. No recording or name required. Progress is local to this browser and may disappear if you clear site data.')
+set('about','为什么做这个实验？','Why these studies?')
+set('goal','发生计划在探索人能否通过学习，把声音信号用作空间线索。这里用人为设定的回声间隔表示远近，无法测量真实距离或诊断听力。后续实验会在这个页面更新。','Fasheng explores whether people can learn to use sound as a spatial cue. Simulated delays represent distance. These studies do not measure real distances or diagnose hearing. New studies will appear here.')
+set('update','收藏本页，后续实验在这里更新。','Bookmark this page for future studies.')
+set('share','复制招募链接','Copy invitation link')
+el('share').onclick=async()=>{let url=location.origin+(en?'/lab/en':'/lab');try{await navigator.clipboard.writeText(url);set('status','已复制','Copied')}catch{let i=el('copyurl');i.hidden=false;i.value=url;i.select()}}
+</script></html>

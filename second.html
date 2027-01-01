@@ -1,0 +1,99 @@
+<!doctype html><html lang="zh"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>发生 · 另一面墙</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;width:min(90%,620px);background:#091821;color:#e4f5f5;font:16px/1.8 system-ui}header,footer{display:flex;justify-content:space-between;align-items:center;padding:22px 0;color:#94b2bf;font-size:14px}header{border-bottom:1px solid #28414c}i,b{color:#76e4ce;font-style:normal}section{text-align:center;padding:32px 0 10px}svg{width:100%;height:135px}h1{font-size:clamp(26px,5vw,38px);margin:12px 0}p{color:#b6cdd6}button{border:1px solid #46717b;background:#142d38;color:white;border-radius:14px;padding:15px;margin:6px 0;width:100%;font:bold 17px system-ui;cursor:pointer}button:first-of-type{background:#84ead4;color:#06212b}button:disabled{opacity:.45}small{display:block;color:#9eb6c1;margin:14px 0}input{accent-color:#82ecd3;vertical-align:middle;width:105px}progress{width:100%;accent-color:#82ecd3}footer{font-size:12px}label{display:block;margin:12px 0}select{color:white;background:#17323f;padding:8px;border-radius:8px}
+table{width:100%;border-collapse:collapse;font-size:clamp(12px,3.7vw,15px);text-align:center;font-variant-numeric:tabular-nums}th,td{border-bottom:1px solid #28414c;padding:10px 0}th{color:#a7bac7}td span{display:block;color:#a7bac7;font-size:12px}em{color:#ffbd93;font-style:normal}details{border-top:1px solid #28414c;padding:13px 0}summary{cursor:pointer;font-size:15px}details button{width:48%;font-size:14px;padding:12px 0}details button+button{margin-left:3%}</style>
+<header><b>发生　/　回声</b><span>音量 <input aria-label="音量" id="vol" type="range" min="0" max="100" value="30"></span></header>
+<section><svg viewBox="0 0 400 150" id="art" aria-hidden="true"></svg><i id="phase">听觉实验　·　约 6–10 分钟</i></section>
+<main id="box"></main><footer>发生　·　志愿者试测 02 <span>立体声耳机 / 低音量开始</span></footer>
+<script>
+for(let i=0;i<19;i++)art.innerHTML+='<ellipse cx="200" cy="75" rx="'+(5+i*9)+'" ry="'+(6+Math.sin(i/6)*60)+'" stroke="#76e4ce" opacity="'+(1-i/21)+'" fill="none"/>'
+let ac,seq=0,rows=[],list=[],device,plays,start,cal,errors=0,id=crypto.randomUUID(),repeat=false
+try{repeat=!!localStorage.echo02}catch{}
+function show(title,body,...buttons){
+ box.innerHTML='<h1>'+title+'</h1>'+body
+ for(let [name,act] of buttons){let el=document.createElement('button');el.textContent=name;el.onclick=act;box.append(el)}
+}
+function shuffle(a){for(let i=a.length-1;i;i--){let j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function tone(t,pan){
+ let o=ac.createOscillator(),g=ac.createGain(),p=ac.createStereoPanner()
+ o.frequency.value=720;p.pan.value=pan;g.gain.value=0
+ g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol.value*.0016,t+.006);g.gain.exponentialRampToValueAtTime(.00001,t+.054)
+ o.connect(g).connect(p).connect(ac.destination);o.start(t);o.stop(t+.06)
+}
+async function play(q){
+ let btn=[...box.querySelectorAll('button')];btn.forEach(x=>x.disabled=true)
+ try{ac??=new AudioContext();await ac.resume();let t=ac.currentTime+.08
+ if(typeof q==='number')tone(t,q)
+ else{plays++;for(let k=0;k<2;k++){let a=t+k*.85;tone(a,0);tone(a+q[k+1]/1000,q[0]);if(q[3])tone(a+q[3+k]/1000,-q[0])}}
+ setTimeout(()=>{btn.forEach(x=>x.disabled=false);start=performance.now()},typeof q==='number'?350:1450)
+ }catch{btn.forEach(x=>x.disabled=false);btn[0].textContent='播放失败，请换用新版浏览器或重试'}
+}
+function check(){
+ phase.textContent='01　/　耳机校准　'+(seq+1)+' / 4'
+ function answer(n){if(n!==cal[seq]){errors++;seq=0;show('请检查耳机方向','<p>关闭单声道和空间音效，确认左右佩戴正确。</p>',['重新校准',init]);return}
+ if(++seq===4)practice();else check()}
+ show('声音在哪一边？','<p>每次只播放一个短音。请按听到的方向选择。</p>',['再听一次',()=>play(cal[seq])],['左耳',()=>answer(-1)],['右耳',()=>answer(1)]);play(cal[seq])
+}
+function init(){cal=shuffle([-1,1,1,-1]);check()}
+function practice(){
+ phase.textContent='02　/　练习'
+ show('哪一次墙更近？','<p>每题听两组声音。每组先响一声居中的短音，再听指定耳朵的回声。间隔越短，墙越近。另一侧有时也会响，请忽略它。</p>',['试听左墙',()=>trial([-1,110,340,260,260,1],true)])
+}
+
+const modes=['单侧','固定','随机','同向','反向']
+function begin(){
+ let blocks=[[],[],[],[]]
+ for(let m=0;m<5;m++){
+ let shifts=shuffle([0,1,2,3])
+ for(let i=0;i<4;i++)for(let j of [0,1]){
+ let k=shifts[i],s=j?1:-1,g=(k&1)?75:30,a=220+((k>>1)^j?g:-g),b=440-a
+ let rand=()=>110+Math.floor(Math.random()*301)
+ let [x,y]=[[0,0],[260,260],[rand(),rand()],[a+40,b+40],[b+40,a+40]][m]
+ blocks[i].push([s,a,b,x,y,m])
+ }}
+ list=blocks.flatMap(shuffle);trial(list[0])
+}
+function trial(q,pr=false){
+ plays=0;phase.textContent=pr?'练习　·　不计分':'03　/　正式测试　'+(rows.length+1)+' / 40'
+ function pick(n){
+ if(pr)return show(n===1?'答对了':'第一组更近','<p>第一组左耳回声来得更早。正式测试会切换左右耳，请注意题目提示。</p>',['开始 40 题',begin],['再练一次',practice])
+ rows.push([...q,n,plays,Math.round(performance.now()-start)])
+ if(rows.length===40)finish()
+ else if(rows.length%10===0){phase.textContent='已完成 '+rows.length+' / 40';show('休息一下','<p>准备好再继续。请保持页面打开，刷新会丢失进度。</p>',['继续下一组',()=>trial(list[rows.length])])}
+ else trial(list[rows.length])
+ }
+ show('听'+(q[0]<0?'左':'右')+'墙，哪组更近？','<progress value="'+rows.length+'" max="40"></progress><p>比较两组中，居中短音到指定侧回声的间隔。</p>',['播放两组',e=>{e.target.textContent='重新播放两组';play(q)}],['第一组',()=>pick(1)],['第二组',()=>pick(2)],['分不清',()=>pick(0)]);box.querySelectorAll('button').forEach((el,i)=>el.disabled=i>0)
+}
+
+function report(){
+ let table=modes.map((label,m)=>{
+ let u=rows.filter(r=>r[5]===m),ok=u.filter(r=>r[6]===(r[1]<r[2]?1:2)).length,skip=u.filter(r=>!r[6]).length
+ return '<tr><td>'+label+'</td><td>'+ok+'/8</td><td>'+(8-ok-skip)+'</td><td>'+skip+'</td><td>'+u.reduce((v,r)=>v+r[7]-1,0)+'</td></tr>'
+ }).join('')
+ let detail=rows.map(([side,a,b,x,y,m,n],i)=>{
+ let r=a<b?1:2,names=['分不清','第一组','第二组']
+ return '<details><summary>第 '+(i+1)+' 题 · '+(side<0?'左':'右')+'墙 · '+modes[m]+'　'+(n===r?'✓ 正确':n?'× 错误':'分不清')+'　<b>'+names[r]+'</b></summary><p>你选了'+names[n]+'，更近的是'+names[r]+'。<br>目标侧　'+a+' → '+b+' ms<br>另一侧　'+(x?x+' → '+y+' ms':'无回声')+'</p><button data-row="'+i+'">复听原题</button><button data-row="'+i+'" data-solo="1">只听目标侧</button></details>'
+ }).join('')
+ return '<table><tr><th>条件</th><th>正确</th><th>错误</th><th>分不清</th><th>重听</th></tr>'+table+'</table><small>同向和反向指另一侧距离的变化方向。每种条件只有 8 题，结果仅供探索。</small><h2>逐题答案</h2><p>点开任意题目，比较原声与单侧。复听不影响成绩。</p>'+detail
+}
+function addReport(){
+ box.insertAdjacentHTML('beforeend',report())
+ box.querySelectorAll('[data-row]').forEach(el=>el.onclick=()=>{
+ let q=rows[+el.dataset.row].slice(0,6)
+ if(el.dataset.solo)q[3]=q[4]=0
+ play(q)
+ })
+}
+function finish(){
+ phase.textContent='04 / 完成'
+ show('答对 '+rows.filter(r=>r[6]===(r[1]<r[2]?1:2)).length+' / 40 题','<small>可直接查看下方答案。提交完全自愿。</small>',['同意并提交结果',async e=>{
+ let btn=e.target;box.querySelectorAll("button").forEach(x=>x.disabled=true);btn.textContent='正在提交…'
+ try{let r=await fetch('/results2',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id,device,repeat,errors,rows}),signal:AbortSignal.timeout(12000)})
+ if(!r.ok||(await r.text())!=='saved')throw Error()
+ try{localStorage.echo02='1'}catch{}
+ show('结果已提交','<p>感谢你参与发生计划。下方仍可查看逐题答案。</p>');addReport()}catch{box.querySelectorAll("button").forEach(x=>x.disabled=false);btn.textContent='未确认提交，点击重试'}
+ }],['放弃并清除本次答案',()=>{rows=[];show('已放弃','可以关闭页面了。')}])
+ addReport()
+}
+show('只听一面墙','<p>戴上耳机，在安静处听两组回声，只比较指定耳朵，选出那面墙更近的一组。共 40 题，每 10 题可休息，可以重听。全部完成后可查看逐题答案。</p><label>耳机类型　<select id="gear"><option>有线</option><option>蓝牙</option><option>其他</option></select></label><small>限年满 18 岁者自愿参加。随时关闭即可退出，不适请停止。最后确认后才会向项目组提交随机编号、耳机类型、本机是否提交过、校准错误数、题目、选择、重听次数及用时，用于比较五种回声条件下的表现。不录音，不询问姓名。提交后本机保存参与标记，请只参加一次。</small>',[repeat?'本机已参与，仍要重新校准':'我已满 18 岁，自愿开始校准',()=>{device=gear.value;init()}])
+</script></html>
